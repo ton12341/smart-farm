@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IOT VISION – Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#0075FF;--cyan:#21D4FD;--ok:#01B574;--bad:#E31A1A;--warn:#FFB547;--t2:#A0AEC0;
+--card:linear-gradient(127deg,rgba(6,11,40,.94) 28%,rgba(10,14,35,.49) 91%)}
+*{box-sizing:border-box;margin:0}
+html{scrollbar-width:thin;scrollbar-color:#4a5568 #060B28}
+body{font-family:"Plus Jakarta Sans","Noto Sans Thai",Inter,sans-serif;color:#fff;font-size:11px;min-height:100vh;letter-spacing:-.03em;
+background:radial-gradient(75% 40% at 55% 62%,rgba(58,48,205,.6),transparent 72%),radial-gradient(35% 25% at 100% 95%,rgba(0,117,255,.2),transparent),linear-gradient(180deg,#050816,#0A0E2E 55%,#0F1535)}
+small{color:var(--t2);font-size:9.5px;letter-spacing:-.02em}b{font-weight:700}
+hr{border:0;border-top:1px solid rgba(255,255,255,.14);margin:12px 0}
+h2{font-size:20px;font-weight:800}h3{font-size:15px;font-weight:800}h4{font-size:12.5px;font-weight:800;margin-bottom:2px}
+.gr{color:var(--ok);font-weight:700}.up{color:var(--ok);font-size:9px;font-style:normal;font-weight:700}
+.card{background:var(--card);backdrop-filter:blur(20px);border-radius:15px;padding:14px;position:relative;transition:.25s}
+.card:hover{transform:translateY(-2px);box-shadow:0 8px 26px rgba(0,117,255,.22)}
+.ib{display:inline-grid;place-items:center;width:25px;height:25px;border-radius:9px;background:var(--blue);margin-right:10px;font-size:11px;flex:none}
+.ib.dk{background:#0F1535;color:var(--blue)}.ib.wh{background:#fff;color:var(--blue);margin:0 0 6px}.ib.sm{width:17px;height:17px;border-radius:6px;font-size:9px;margin:0 6px 0 0}.ib.lg{width:30px;height:30px;margin:0;font-size:14px;border-radius:10px}
+aside{position:fixed;left:6px;top:0;bottom:0;width:164px;padding:20px 10px 12px;z-index:20;display:flex;flex-direction:column;background:linear-gradient(180deg,rgba(14,19,62,.75),rgba(10,13,45,.6));border-radius:0 0 0 0;transition:transform .3s}
+.logo{text-align:center;font-weight:600;letter-spacing:.12em;font-size:9.5px;padding-top:6px}.lg-ic{background:#fff;color:#060B28;border-radius:5px;padding:1px 4px;margin-right:6px;font-size:9px}
+nav a{display:flex;align-items:center;padding:7px 8px;border-radius:12px;color:#fff;text-decoration:none;font-weight:700;font-size:9.5px;margin-bottom:3px}
+nav a.active{background:rgba(26,31,85,.85)}
+.sec{font-size:9px;font-weight:800;margin:10px 8px 8px}
+.help{margin-top:auto;border-radius:15px;padding:12px;background:linear-gradient(135deg,#3a5bff,#2b1fa0 45%,#0a0e3a);display:flex;flex-direction:column;gap:1px;height:104px;justify-content:flex-end}
+.help b{font-size:10px}.help small{color:#fff;font-size:8px}.help button{margin-top:6px;border:0;border-radius:9px;padding:7px;background:#0F1535;color:#fff;font-weight:800;font-size:8px;font-family:inherit;cursor:pointer}
+.pro{margin-top:8px;border:0;border-radius:9px;padding:8px;background:var(--blue);color:#fff;font-weight:800;font-size:8px;font-family:inherit}
+main{margin-left:191px;padding:16px 24px 24px 0;position:relative;z-index:1;display:grid;gap:15px}
+.topbar{display:flex;align-items:center;gap:12px;padding:0 16px;height:46px;border:1px solid rgba(255,255,255,.55);border-radius:15px;background:rgba(6,11,40,.5)}
+#burger{display:none;background:none;border:0;color:#fff;font-size:20px}
+.crumb small{color:#fff;font-size:9px}.crumb b{display:block;font-size:10px}
+.nav-r{margin-left:auto;display:flex;gap:12px;align-items:center;font-weight:700;font-size:9px}
+.search{display:flex;gap:6px;align-items:center;padding:5px 10px;border:1px solid #2b5fd0;border-radius:10px;background:#0F1535}
+.search input{background:none;border:0;color:#fff;width:100px;outline:0;font:inherit;font-size:8px}
+.pill{padding:3px 9px;border-radius:20px;background:rgba(160,174,192,.15);font-weight:600;font-size:9px}
+.pill.on{background:rgba(1,181,116,.18);color:var(--ok)}.pill.err{background:rgba(227,26,26,.18);color:#ff7b7b}
+.kpis,.hero,.charts,.bottom{display:grid;gap:15px}
+.kpis{grid-template-columns:repeat(4,1fr);gap:25px}.kpi{display:flex;justify-content:space-between;align-items:center;padding:0 12px 0 10px;height:55px;border-radius:15px;background:linear-gradient(127deg,rgba(14,19,62,.8),rgba(10,14,40,.3))}
+.kpi small{font-size:8.5px}
+.hero{grid-template-columns:1.7fr 1fr 1.35fr;grid-template-rows:213px}
+.hero .card{height:100%;overflow:hidden}
+.welcome{overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:26px 14px 22px;background:radial-gradient(circle at 70% 30%,#0b1a7a,#050a3a 75%)}
+.jelly{position:absolute;inset:0;width:100%;height:100%}.w-t,.w-l{position:relative}
+.w-t small{font-size:9px}.w-t h2{margin:1px 0 18px}.w-t p{color:var(--t2);line-height:1.55;font-size:9.5px}.w-l{color:#fff;text-decoration:none;font-size:9px;font-weight:600}
+.sat{padding:14px}
+.sat-wrap{position:relative;width:125px;height:125px;margin:14px auto 0}
+.sat-wrap svg{transform:rotate(-90deg);width:100%;height:100%}
+.track,.arc{fill:none;stroke-width:4;stroke-linecap:round}.track{stroke:rgba(33,55,140,.5)}.arc{stroke:url(#sg);stroke-dasharray:377;stroke-dashoffset:377;transition:stroke-dashoffset 1s}
+.smile{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;background:var(--blue);display:grid;place-items:center;font-size:16px}
+.sat-box{position:relative;margin:-48px 14px 0;background:#0A0E2E;border-radius:15px;padding:8px;text-align:center;display:flex;flex-direction:column;height:54px;justify-content:center}
+.sat-box b{font-size:19px;font-weight:800;line-height:1.1}.sat-box small{font-size:8px}
+.sat-box .l,.sat-box .r{position:absolute;top:10px}.l{left:14px}.r{right:14px}
+.ref{padding:14px}
+.ref-in{display:flex;justify-content:space-between;align-items:center;margin-top:6px;padding:0 6px 0 0}
+.ref-l{display:flex;flex-direction:column;gap:14px;width:48%}.mini{background:rgba(10,14,46,.8);border-radius:15px;padding:12px 14px}.mini small{font-size:8.5px}.mini b{display:block;font-size:11.5px;margin-top:3px}
+.gauge{position:relative;width:125px}.gauge svg{transform:rotate(-60deg)}
+.rtrack{fill:none;stroke:transparent;stroke-width:6}
+.ring{fill:none;stroke:url(#rg);stroke-width:6;stroke-linecap:round;stroke-dasharray:191 327;stroke-dashoffset:191;transition:stroke-dashoffset 1s}
+.g-val{position:absolute;inset:0;display:grid;place-content:center;text-align:center}.g-val b{font-size:30px;line-height:1.1;font-weight:800}.g-val small{font-size:8px;color:#fff}
+.charts{grid-template-columns:1.41fr 1fr;grid-template-rows:280px}.charts .card{height:100%}
+canvas{width:100%;height:205px;display:block;margin-top:14px}
+.bars-card{padding:12px 14px}
+.bars-box{height:138px;background:#0A0E2E;border-radius:15px;display:flex;padding:12px 14px 8px 12px;gap:10px;margin-bottom:14px}
+.yax{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start}.yax small{font-size:7px;line-height:1}
+#bars{flex:1;height:100%;display:flex;align-items:flex-end;justify-content:space-around}
+#bars span{width:9px;border-radius:6px;background:linear-gradient(#fff,#cfd8ff);transition:height .6s;min-height:3px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:14px}
+.stats>div{display:flex;flex-direction:column;gap:3px}.stats>div>span{display:inline-grid}
+.stats small{font-size:8px}.stats b{font-size:11.5px}.stats i{display:block;height:2px;border-radius:3px;background:rgba(255,255,255,.12);margin-top:4px}
+.stats u{display:block;height:100%;width:0;border-radius:3px;background:var(--blue);transition:width .6s}
+.bottom{grid-template-columns:2fr 1fr}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ok);margin-right:6px;vertical-align:-1px}
+.trow{display:grid;grid-template-columns:2.2fr .6fr 1fr 1.4fr;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08);font-weight:700;font-size:10px}
+.trow.th{font-size:7.5px;color:var(--t2);margin-top:12px;padding:6px 0}
+.dev{display:flex;align-items:center}
+.led{display:inline-block;width:9px;height:9px;border-radius:50%;background:#2a3158;margin-right:6px;transition:.3s}
+.led.on{background:var(--ok);box-shadow:0 0 9px var(--ok)}
+.auto{display:flex;gap:5px;color:var(--t2);font-size:8.5px;font-weight:400;cursor:pointer;margin-top:2px}
+.seg{display:flex;gap:6px;margin-top:6px}.seg button{border:1px solid rgba(255,255,255,.15);background:#0F1535;color:var(--t2);border-radius:9px;padding:4px 9px;font-family:inherit;font-size:9px;font-weight:700;cursor:pointer;transition:.2s}.seg button.on{background:var(--blue);color:#fff;border-color:transparent;box-shadow:0 0 10px rgba(0,117,255,.6)}
+.sw{position:relative;width:40px;height:22px;display:block}
+.sw input{opacity:0;position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:2}
+.sw i{position:absolute;inset:0;border-radius:22px;background:#1d2450;transition:.25s}
+.sw i::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.25s}
+.sw input:checked+i{background:linear-gradient(90deg,var(--blue),var(--cyan));box-shadow:0 0 10px rgba(0,117,255,.6)}
+.sw input:checked+i::after{transform:translateX(18px)}
+.sw input:focus-visible+i{outline:2px solid var(--cyan);outline-offset:3px}
+input[type=range]{width:100%;height:5px;border-radius:5px;appearance:none;background:linear-gradient(90deg,#21D4FD,#01B574,#FFB547,#E31A1A);outline:0}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:15px;height:15px;border-radius:50%;background:#fff;border:3px solid var(--blue);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;background:#fff;border:3px solid var(--blue)}
+#events{list-style:none;padding:0;margin-top:14px;max-height:250px;overflow:auto}
+#events li{display:flex;gap:12px;padding:8px 0}
+#events li::before{content:"";flex:none;width:8px;height:8px;margin-top:3px;border-radius:50%;background:var(--c,var(--blue));box-shadow:0 0 8px var(--c,var(--blue))}
+#events b{display:block;font-size:10px}
+.fab{position:fixed;right:40px;bottom:30px;width:34px;height:34px;border-radius:50%;border:0;background:var(--blue);color:#fff;font-size:15px;box-shadow:0 0 16px rgba(0,117,255,.6);z-index:30}
+@media(max-width:1200px){.hero,.charts{grid-template-rows:auto}.hero{grid-template-columns:1fr 1fr}.welcome{grid-column:1/-1;min-height:213px}.charts{grid-template-columns:1fr}}
+@media(max-width:1000px){.kpis{grid-template-columns:repeat(2,1fr);gap:15px}.bottom{grid-template-columns:1fr}}
+@media(max-width:800px){aside{transform:translateX(-110%);width:210px;left:0;background:#0A0E2E}aside.open{transform:none}main{margin-left:0;padding:12px}#burger{display:block}.search{display:none}}
+@media(max-width:600px){.kpis,.hero{grid-template-columns:1fr}.trow{grid-template-columns:2fr 1fr 1fr}.trow>:nth-child(2),.trow.th>:nth-child(2){display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<aside id="side">
+  <div class="logo"><span class="lg-ic">⚡</span>IOT VISION FREE</div>
+  <hr>
+  <nav>
+    <a class="active" href="#"><span class="ib">⌂</span>Dashboard</a>
+    <a href="#"><span class="ib dk">▥</span>Devices</a>
+    <a href="#"><span class="ib dk">▤</span>Sensors</a>
+    <a href="#"><span class="ib dk">✎</span>Alerts</a>
+    <p class="sec">ACCOUNT PAGES</p>
+    <a href="#"><span class="ib dk">☺</span>Profile</a>
+    <a href="#"><span class="ib dk">▣</span>Sign In</a>
+    <a href="#"><span class="ib dk">➶</span>Sign Up</a>
+  </nav>
+  <div class="help"><span class="ib wh">★</span><b>Need help?</b><small>Please check our docs</small><button>DOCUMENTATION</button></div>
+  <button class="pro">Upgrade to PRO</button>
+</aside>
+
+<main>
+  <header class="topbar">
+    <button id="burger" aria-label="เมนู">☰</button>
+    <div class="crumb"><small>⌂ / Dashboard</small><b>Dashboard</b></div>
+    <div class="nav-r">
+      <span id="conn" class="pill">กำลังเชื่อมต่อ…</span>
+      <div class="search">⌕ <input placeholder="Type here..."></div>
+      <span>◉ Sign in</span><span>⚙</span><span>🔔</span>
+    </div>
+  </header>
+
+  <section class="kpis">
+    <div class="card kpi"><div><small>Today's Temp</small><h3><span id="k-temp">--</span> °C <em class="up" id="k-temp-d"></em></h3></div><span class="ib lg">☀</span></div>
+    <div class="card kpi"><div><small>Main Light · V2</small><h3 id="k-led1">--</h3></div><span class="ib lg">💡</span></div>
+    <div class="card kpi"><div><small>Bathroom · V5</small><h3 id="k-bath">--</h3></div><span class="ib lg">💧</span></div>
+    <div class="card kpi"><div><small>Bedroom · V7</small><h3 id="k-bed">--</h3></div><span class="ib lg">🛏</span></div>
+  </section>
+
+  <section class="hero">
+    <div class="card welcome">
+      <svg class="jelly" viewBox="0 0 700 213" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+        <defs><radialGradient id="jb" cx=".35" cy=".25" r=".9"><stop offset="0" stop-color="#d9f4ff"/><stop offset=".18" stop-color="#6fb4ff"/><stop offset=".5" stop-color="#2230ff"/><stop offset="1" stop-color="#0a0f7a"/></radialGradient>
+        <filter id="bl"><feGaussianBlur stdDeviation="4"/></filter><filter id="bl2"><feGaussianBlur stdDeviation="2"/></filter></defs>
+        <g filter="url(#bl)" opacity=".85"><path d="M290 125C290 30 420-8 545 14c100 18 160 70 125 125-60-20-110 0-170-10-60 10-140 0-210-4z" fill="url(#jb)"/>
+        <ellipse cx="470" cy="38" rx="120" ry="20" fill="#e6f8ff" opacity=".7" transform="rotate(-8 470 38)"/></g>
+        <g filter="url(#bl2)" fill="none" stroke="#3d6bff" stroke-linecap="round" opacity=".8">
+          <path d="M340 125c25 35-15 55 5 95" stroke-width="7"/><path d="M410 130c-15 40 25 55 0 90" stroke-width="5"/>
+          <path d="M480 128c20 35-20 60 5 95" stroke-width="9"/><path d="M560 128c-10 40 25 55 5 95" stroke-width="6"/><path d="M630 125c15 30-10 60 8 95" stroke-width="7"/>
+          <path d="M380 110c40 20 20 60 60 80" stroke="#9fd0ff" stroke-width="3"/><path d="M520 112c-30 25-5 50-40 85" stroke="#9fd0ff" stroke-width="3"/></g>
+      </svg>
+      <div class="w-t"><small>Welcome back,</small><h2>Smart Home</h2><p>Glad to see you again!<br>Ask me anything.</p></div>
+      <a class="w-l" id="refresh" href="#">Tap to refresh →</a>
+    </div>
+
+    <div class="card sat">
+      <h4>Temperature Level</h4><small>From sensor V10</small>
+      <div class="sat-wrap">
+        <svg viewBox="0 0 130 130"><defs><linearGradient id="sg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#0075FF"/><stop offset="1" stop-color="#21D4FD"/></linearGradient></defs>
+        <circle cx="65" cy="65" r="60" class="track"/><circle id="semi-arc" cx="65" cy="65" r="60" class="arc"/></svg>
+        <span class="smile">☻</span>
+      </div>
+      <div class="sat-box"><small class="l">0%</small><small class="r">100%</small><b id="sat-pct">0%</b><small>Based on 0–40 °C</small></div>
+    </div>
+
+    <div class="card ref">
+      <h4>Device Status</h4>
+      <div class="ref-in">
+        <div class="ref-l">
+          <div class="mini"><small>Lights on</small><b id="r-on">0 of 3</b></div>
+          <div class="mini"><small>Setpoint</small><b><span id="r-set">0</span> °C</b></div>
+        </div>
+        <div class="gauge">
+          <svg viewBox="0 0 120 120"><defs><linearGradient id="rg" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#01B574" stop-opacity=".12"/><stop offset="1" stop-color="#01B574"/></linearGradient></defs>
+          <circle cx="60" cy="60" r="52" class="rtrack"/><circle id="ring" cx="60" cy="60" r="52" class="ring"/></svg>
+          <div class="g-val"><small>Heat</small><b id="g-temp">--</b><small>Total Score</small></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="charts">
+    <div class="card chart-card"><h4>Temperature Overview</h4><small><span class="gr">live</span> from Blynk V10</small><canvas id="chart"></canvas></div>
+    <div class="card bars-card">
+      <div class="bars-box"><div class="yax"><small>40</small><small>30</small><small>20</small><small>10</small><small>0</small></div><div id="bars"></div></div>
+      <h4>Active Controls</h4><small><span class="gr">(<span id="m-delta">0</span>)</span> since page opened</small>
+      <div class="stats">
+        <div><span class="ib sm">☀</span><small>Temp</small><b id="m-temp">--</b><i><u id="p-temp"></u></i></div>
+        <div><span class="ib sm">💡</span><small>LED 1</small><b id="m-led1">--</b><i><u id="p-led1"></u></i></div>
+        <div><span class="ib sm">💧</span><small>Bath</small><b id="m-bath">--</b><i><u id="p-bath"></u></i></div>
+        <div><span class="ib sm">🛏</span><small>Bed</small><b id="m-bed">--</b><i><u id="p-bed"></u></i></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bottom">
+    <div class="card">
+      <h4>Controls</h4><small><span class="dot"></span><b>4 devices</b> connected</small>
+      <div class="trow th"><span>DEVICE</span><span>PIN</span><span>STATUS</span><span>CONTROL</span></div>
+      <div class="trow"><div class="dev"><span class="ib dk">💡</span><div>LED 1 (Main light)<label class="auto"><input type="checkbox" id="auto"> Auto: day off / night on</label><div class="seg"><button type="button" data-set="0">☀ เช้า · ปิด</button><button type="button" data-set="1">🌙 มืด · เปิด</button></div></div></div><span>V2</span><span><i class="led" data-led="led1"></i> <b id="s-led1">--</b></span><label class="sw"><input type="checkbox" data-pin="led1"><i></i></label></div>
+      <div class="trow"><div class="dev"><span class="ib dk">💧</span>LED Bathroom</div><span>V5</span><span><i class="led" data-led="bath"></i> <b id="s-bath">--</b></span><label class="sw"><input type="checkbox" data-pin="bath"><i></i></label></div>
+      <div class="trow"><div class="dev"><span class="ib dk">🛏</span>LED Bedroom</div><span>V7</span><span><i class="led" data-led="bed"></i> <b id="s-bed">--</b></span><label class="sw"><input type="checkbox" data-pin="bed"><i></i></label></div>
+      <div class="trow"><div class="dev"><span class="ib dk">☀</span>Temperature (0–40)</div><span>V10</span><b><span id="sl-val">0</span> °C</b><input type="range" id="slider" min="0" max="40" step="1" value="0"></div>
+    </div>
+    <div class="card"><h4>Events overview</h4><small><span class="dot"></span><b id="phase-txt">live</b></small><ul id="events"></ul></div>
+  </section>
+</main>
+<button class="fab" aria-label="Settings">⚙</button>
+<script>
+/* ===== DATA SERVICE (Blynk REST API) — แก้ค่าที่นี่ที่เดียว ===== */
+const CFG = {
+  base: 'https://sgp1.blynk.cloud/external/api',
+  token: 'i6d81EeY0oPKVkUuG-HUWN5ZYRiPlUx2',
+  pollMs: 3000,
+  dayStart: 6, nightStart: 18            // เช้า 06:00 ปิดไฟ / มืด 18:00 เปิดไฟ
+};
+const PINS = { led1: 'V2', temp: 'V10', bath: 'V5', bed: 'V7' };
+
+const Blynk = {
+  async get(pin) {
+    const r = await fetch(`${CFG.base}/get?token=${CFG.token}&${pin}`);
+    if (!r.ok) throw new Error(r.status);
+    return (await r.text()).trim();
+  },
+  async set(pin, v) {
+    const r = await fetch(`${CFG.base}/update?token=${CFG.token}&${pin}=${v}`);
+    if (!r.ok) throw new Error(r.status);
+  }
+};
+
+/* ===== STATE & HELPERS ===== */
+const $ = s => document.querySelector(s), $$ = s => document.querySelectorAll(s);
+const S = { led1: 0, bath: 0, bed: 0, temp: 0 };
+const NAME = { led1: 'ไฟหลัก (LED 1)', bath: 'ไฟห้องน้ำ', bed: 'ไฟห้องนอน' };
+const hist = [];
+let first = true, dragging = false;
+
+function logEvent(text, color) {
+  const li = document.createElement('li');
+  if (color) li.style.setProperty('--c', color);
+  li.innerHTML = `<div><b>${text}</b><small>${new Date().toLocaleTimeString('th-TH')}</small></div>`;
+  const ul = $('#events'); ul.prepend(li);
+  while (ul.children.length > 30) ul.lastChild.remove();
+}
+
+function render() {
+  for (const k of ['led1', 'bath', 'bed']) {
+    const on = S[k] === 1, txt = on ? 'เปิด' : 'ปิด';
+    $(`[data-pin=${k}]`).checked = on;
+    $(`[data-led=${k}]`).classList.toggle('on', on);
+    $(`#s-${k}`).textContent = txt;
+    $(`#k-${k}`).textContent = txt;
+  }
+  const t = S.temp, pct = Math.min(Math.max(t / 40, 0), 1);
+  $('#k-temp').textContent = $('#g-temp').textContent = $('#m-temp').textContent = t;
+  $('#ring').style.strokeDashoffset = 191 * (1 - pct);
+  $('#semi-arc').style.strokeDashoffset = 377 * (1 - pct);
+  $('#sat-pct').textContent = Math.round(pct * 100) + '%';
+  $('#r-set').textContent = t;
+  const on = ['led1', 'bath', 'bed'].filter(k => S[k] === 1).length;
+  $('#r-on').textContent = `${on} of 3`;
+  $('#p-temp').style.width = pct * 100 + '%';
+  for (const k of ['led1', 'bath', 'bed']) {
+    $(`#m-${k}`).textContent = S[k] ? 'ON' : 'OFF'; $(`#p-${k}`).style.width = S[k] ? '100%' : '0%';
+    const kk = $(`#k-${k}`); kk.style.color = S[k] ? '#fff' : '#A0AEC0';
+  }
+  if (hist.length > 1) { const d = hist.at(-1) - hist[0]; $('#m-delta').textContent = (d >= 0 ? '+' : '') + d; $('#k-temp-d').textContent = (d >= 0 ? '+' : '') + d; }
+  $$('.seg button').forEach(x => x.classList.toggle('on', Number(x.dataset.set) === S.led1));
+  if (!dragging) { $('#slider').value = t; $('#sl-val').textContent = t; }
+  drawBars(); drawChart();
+}
+
+/* ===== POLLING ===== */
+async function poll() {
+  try {
+    for (const k of Object.keys(PINS)) {
+      const v = Number(await Blynk.get(PINS[k]));
+      if (Number.isNaN(v)) continue;
+      if (!first && S[k] !== v) {
+        k === 'temp' ? logEvent(`อุณหภูมิเปลี่ยนเป็น ${v} °C`, v >= 30 ? '#E31A1A' : '#21D4FD')
+                     : logEvent(`${NAME[k]} ${v ? 'เปิด' : 'ปิด'}`, v ? '#01B574' : '#A0AEC0');
+      }
+      S[k] = v;
+    }
+    hist.push(S.temp); if (hist.length > 30) hist.shift();
+    setConn(true); first = false; render();
+  } catch (e) { setConn(false); }
+}
+function setConn(ok) {
+  const c = $('#conn');
+  c.textContent = ok ? 'เชื่อมต่อ Blynk แล้ว' : 'เชื่อมต่อไม่ได้ (ตรวจสอบ token / อุปกรณ์ออฟไลน์)';
+  c.className = 'pill ' + (ok ? 'on' : 'err');
+}
+
+/* ===== CONTROLS ===== */
+async function send(key, v) {
+  const old = S[key]; S[key] = v; render();
+  try {
+    await Blynk.set(PINS[key], v);
+    if (key !== 'temp') logEvent(`${NAME[key]} ${v ? 'เปิด' : 'ปิด'}`, v ? '#01B574' : '#A0AEC0');
+    else logEvent(`ตั้งอุณหภูมิ ${v} °C`, '#0075FF');
+  } catch (e) { S[key] = old; render(); logEvent(`ส่งคำสั่ง ${PINS[key]} ไม่สำเร็จ`, '#E31A1A'); }
+}
+$$('[data-pin]').forEach(el => el.addEventListener('change', () => send(el.dataset.pin, el.checked ? 1 : 0)));
+
+$$('.seg button').forEach(x => x.addEventListener('click', () => send('led1', Number(x.dataset.set))));
+
+const sl = $('#slider');
+sl.addEventListener('input', () => { dragging = true; $('#sl-val').textContent = sl.value; });
+sl.addEventListener('change', async () => { await send('temp', Number(sl.value)); dragging = false; });
+
+/* ===== AUTO DAY/NIGHT (LED 1) ===== */
+let lastPhase = null;
+const isDark = () => { const h = new Date().getHours(); return h >= CFG.nightStart || h < CFG.dayStart; };
+function autoCheck(force) {
+  const dark = isDark();
+  $('#phase-txt').textContent = dark ? 'ตอนนี้มืด · Auto: เปิดไฟ' : 'ตอนนี้เช้า · Auto: ปิดไฟ';
+  if (!$('#auto').checked) { lastPhase = dark; return; }
+  if (force || lastPhase !== dark) send('led1', dark ? 1 : 0);
+  lastPhase = dark;
+}
+$('#auto').checked = localStorage.getItem('auto') === '1';
+$('#auto').addEventListener('change', e => {
+  try { localStorage.setItem('auto', e.target.checked ? '1' : '0'); } catch (_) {}
+  logEvent(`โหมดอัตโนมัติ ${e.target.checked ? 'เปิด' : 'ปิด'}`, '#FFB547');
+  autoCheck(true);
+});
+
+/* ===== CHART (canvas, no library) ===== */
+function drawBars() {
+  const box = $('#bars'), data = hist.slice(-12);
+  while (box.children.length < 12) box.appendChild(document.createElement('span'));
+  [...box.children].forEach((b, i) => { const v = data[i - (12 - data.length)]; b.style.height = (v === undefined ? 2 : Math.max(3, v / 40 * 100)) + '%'; });
+}
+function drawChart() {
+  const cv = $('#chart'), dpr = devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+  cv.width = w * dpr; cv.height = h * dpr;
+  const g = cv.getContext('2d'); g.scale(dpr, dpr);
+  const L = 28, B = 16, pw = w - L - 4, ph = h - B - 6, y = v => 4 + ph * (1 - v / 40);
+  g.font = '9px sans-serif'; g.fillStyle = '#A0AEC0'; g.strokeStyle = 'rgba(255,255,255,.12)'; g.setLineDash([3, 4]); g.lineWidth = 1;
+  for (let v = 0; v <= 40; v += 10) { g.beginPath(); g.moveTo(L, y(v)); g.lineTo(w, y(v)); g.stroke(); g.fillText(v, 4, y(v) + 3); }
+  g.setLineDash([]);
+  if (hist.length < 2) { g.fillText('รอข้อมูลจาก Blynk…', L + 10, h / 2); return; }
+  const avg = hist.map((_, i) => { const a = hist.slice(Math.max(0, i - 4), i + 1); return a.reduce((x, z) => x + z) / a.length; });
+  const line = (arr, c1, c2, lw) => {
+    const pts = arr.map((v, i) => [L + pw * i / (arr.length - 1), y(v)]);
+    const path = () => { g.beginPath(); g.moveTo(...pts[0]);
+      for (let i = 1; i < pts.length; i++) { const mx = (pts[i - 1][0] + pts[i][0]) / 2; g.bezierCurveTo(mx, pts[i - 1][1], mx, pts[i][1], ...pts[i]); } };
+    path(); g.lineTo(pts.at(-1)[0], y(0)); g.lineTo(pts[0][0], y(0)); g.closePath();
+    const f = g.createLinearGradient(0, 0, 0, h); f.addColorStop(0, c1); f.addColorStop(1, 'rgba(0,117,255,0)'); g.fillStyle = f; g.fill();
+    path(); g.strokeStyle = c2; g.lineWidth = lw; g.stroke();
+  };
+  g.fillStyle = '#A0AEC0';
+  for (let i = 0; i < hist.length; i += Math.ceil(hist.length / 6)) g.fillText(i === hist.length - 1 ? 'now' : `-${(hist.length - 1 - i) * 3}s`, L + pw * i / (hist.length - 1) - 8, h - 3);
+  line(hist, 'rgba(0,117,255,.5)', '#0075FF', 3);
+  line(avg, 'rgba(33,212,253,.4)', '#21D4FD', 3);
+}
+addEventListener('resize', drawChart);
+
+/* ===== UI ===== */
+$('#burger').onclick = () => $('#side').classList.toggle('open');
+$('#refresh').addEventListener('click', e => { e.preventDefault(); poll(); });
+
+autoCheck(false); poll(); setInterval(poll, CFG.pollMs); setInterval(() => autoCheck(false), 30000);
+</script>
+</body>
+</html>
